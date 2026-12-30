@@ -1,1 +1,124 @@
-# we4tech-goldloan-system
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/banner-light.svg">
+  <img src="docs/banner-dark.svg" width="100%" alt="Taraju. Know before your gold is at risk. A chart draws a ₹95,000 loan against 9 grams of gold: Taraju warns 49 days before the gold stops covering the loan.">
+</picture>
+
+Families pledge gold for a loan. If the gold price falls far enough, the bank can ask for more money or sell the gold, even when every payment was made on time. Most people find out from a letter.
+
+**Taraju** (तराजू, a weighing scale) checks the loan against the gold price every day, says **Safe**, **Careful** or **Act now** in plain words, and shows how much to pay. It works in English, Hindi, Marathi and Gujarati, and can read the page aloud.
+
+[Run it](#run-it) | [How the check works](#how-the-check-works) | [Bank and government side](#bank-and-government-side) | [Privacy](#accounts-and-privacy) | [Limits](#what-it-does-not-do)
+
+## The problem in one scroll
+
+The landing page is a single chart that moves as you scroll: someone borrows, gold falls, the gold stops covering the loan, and an early warning changes the ending. The loan is an example. The gold prices are real, from August to December 2026.
+
+<img src="docs/story.gif" width="100%" alt="Recording of the landing page. As the page scrolls, the gold line falls towards the loan line, crosses it, and then three payments keep the loan within the limit.">
+
+## For the person with the loan
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/languages-light.png">
+  <img src="docs/languages-dark.png" width="100%" alt="The same loan on four phones, in English, Hindi, Marathi and Gujarati, each saying the gold is safe at this price.">
+</picture>
+
+| When | What Taraju does |
+| --- | --- |
+| **Before the loan** | Shows what the gold is worth, a safer amount to borrow, and which of three offers costs least |
+| **During the loan** | Checks the loan against the gold price, tests a price fall with a slider, and plans small payments |
+| **If a letter comes** | Reads a photo of the letter, compares the bank's figure with its own, and writes a reply |
+| **After repaying** | Compares each piece's weight with the saved weight, and works out what a late return or a sale should pay |
+
+Loan slips can be photographed instead of typed. You check every number before it is used.
+
+### A report to take to the bank
+
+One press makes a dated, numbered report from the saved loan. It has a short part for the customer and a detailed part for the officer, with charts. Print it, save it as a PDF, or share it.
+
+<p align="center"><img src="docs/report.png" width="640" alt="First page of a Taraju report, with the customer's summary, the loan figures and a chart."></p>
+
+## Bank and government side
+
+An officer sees which shared loans are past the limit, tests what a price fall would do, and warns each customer in the customer's own language. The message appears on the customer's screen within a few seconds.
+
+<img src="docs/warning.gif" width="100%" alt="Recording of two screens. On the left, a bank officer warns a customer whose loan is past the limit. On the right, it appears on the customer's phone.">
+
+- **Banks** see only the loans customers choose to share with them. They send warnings and agree to payment plans.
+- **Government staff** see complaints people send, and loan totals by district without names.
+
+The people and banks in these pictures are test accounts.
+
+## How the check works
+
+There is no AI in the money maths. It is fixed arithmetic, covered by tests:
+
+```text
+gold value   = grams × (karat ÷ 24) × price of 24K gold
+loan limit   = gold value × 85%, 80% or 75%, depending on the loan
+to pay now   = loan − loan limit, when the loan is larger
+```
+
+| Status | Meaning |
+| --- | --- |
+| **Safe** | Gold can fall 10% or more before the limit |
+| **Careful** | Less than 10% of room is left |
+| **Act now** | The loan is past the limit, and the bank may ask for money |
+
+- **Rules.** The limits follow the [RBI rules on lending against gold, 2025](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12859): 85% up to ₹2.5 lakh, 80% up to ₹5 lakh, 75% above. Older loans, and loans with no date, use 75%. Business loans follow the lender's own policy, so 75% is assumed.
+- **Which price.** As in the RBI rules, the check uses the lower of the last daily price and the 30-day average.
+- **Where prices come from.** The live price is from [gold-api.com](https://gold-api.com) and past days are from [currency-api](https://github.com/fawazahmed0/exchange-api). Both are world prices with India's import duty added and no GST, so a jeweller's rate will differ. You can type in your bank's price instead.
+
+## Run it
+
+You need a recent [Node.js](https://nodejs.org). It was built and tested on version 26. No database or keys to set up.
+
+```bash
+git clone https://github.com/aadityambk-del/we4tech-goldloan-system.git
+cd we4tech-goldloan-system
+npm install
+npm run dev
+```
+
+Open <http://localhost:5180>.
+
+**Try the whole loop**
+
+1. Open **For banks and government**, choose **I am new here**, and make a bank account. The staff code is in `.data/staff-code.txt`, created the first time the app runs.
+2. In a private window, make a customer account and add a loan.
+3. On **My gold**, share the loan with your bank.
+4. Back in the bank window, move the price slider to see who would be affected, and press **Warn**.
+
+| Command | What it does |
+| --- | --- |
+| `npm start` | Builds the app and serves the finished version |
+| `npm test` | Runs the unit tests: loan maths, prices, slip reading, reports, accounts |
+| `npm run prices` | Refreshes the saved year of gold prices |
+| `npm run reset-pin -- <mobile> <new PIN>` | Gives someone a new PIN |
+
+## Accounts and privacy
+
+- People sign in with a mobile number and a 6 digit PIN. PINs are stored only as salted hashes, and five wrong tries lock the account for 15 minutes.
+- Accounts live in one SQLite file in `.data`, which is never committed.
+- Photos of slips and letters are read on the device and are not uploaded. Photos you attach to a payment or a gold piece are saved in your account.
+- Anyone can delete their account, with everything in it.
+
+## Built with
+
+React, TypeScript and Vite, with the [Astryx](https://www.npmjs.com/package/@astryxdesign/core) components. Charts use TradingView Lightweight Charts, Recharts and a hand-drawn canvas for the landing story. Tesseract.js reads the photos. The server is plain Node.js with its built-in SQLite.
+
+```text
+server/         accounts, sessions and saved loans
+src/landing/    the scrolling story
+src/borrower/   the customer's pages
+src/office/     the bank and government pages
+src/report/     the bank report
+src/lib/        loan maths, prices, languages, slip reading
+tools/          browser tests, price refresh, README pictures
+```
+
+## What it does not do
+
+- It is a student prototype for the We4Tech 6.5 hackathon, not a bank or government website, and it is not connected to either.
+- It does not check by SMS that a mobile number belongs to the person.
+- Its figures are estimates. The lender's own calculation decides what is owed.
+- The Hindi, Marathi and Gujarati have not yet been checked by native speakers.
