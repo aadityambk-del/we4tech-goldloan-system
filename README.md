@@ -7,6 +7,8 @@ Families pledge gold for a loan. If the gold price falls far enough, the bank ca
 
 **Taraju** (तराजू, a weighing scale) checks the loan against the gold price every day, says **Safe**, **Careful** or **Act now** in plain words, and shows how much to pay. It works in English, Hindi, Marathi and Gujarati, and can read the page aloud.
 
+**Live site: [taraju-five.vercel.app](https://taraju-five.vercel.app)**. The landing page and live gold prices work there. Sign-in and accounts are not connected online yet, so [run it on your computer](#run-it) to try those.
+
 [Run it](#run-it) | [How the check works](#how-the-check-works) | [Bank and government side](#bank-and-government-side) | [Privacy](#accounts-and-privacy) | [Limits](#what-it-does-not-do)
 
 ## The problem in one scroll
@@ -95,19 +97,24 @@ Open <http://localhost:5180>.
 | `npm run prices` | Refreshes the saved year of gold prices |
 | `npm run reset-pin -- <mobile> <new PIN>` | Gives someone a new PIN |
 
+**Put it online**
+
+`vercel.json` and `api/` are set up for Vercel. Accounts need a [Turso](https://turso.tech) database there, with three settings: `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` and `TARAJU_STAFF_CODE`.
+
 ## Accounts and privacy
 
 - People sign in with a mobile number and a 6 digit PIN. PINs are stored only as salted hashes, and five wrong tries lock the account for 15 minutes.
-- Accounts live in one SQLite file in `.data`, which is never committed.
+- On your computer, accounts live in one SQLite file in `.data`, which is never committed.
 - Photos of slips and letters are read on the device and are not uploaded. Photos you attach to a payment or a gold piece are saved in your account.
 - Anyone can delete their account, with everything in it.
 
 ## Built with
 
-React, TypeScript and Vite, with the [Astryx](https://www.npmjs.com/package/@astryxdesign/core) components. Charts use TradingView Lightweight Charts, Recharts and a hand-drawn canvas for the landing story. Tesseract.js reads the photos. The server is plain Node.js with its built-in SQLite.
+React, TypeScript and Vite, with the [Astryx](https://www.npmjs.com/package/@astryxdesign/core) components. Charts use TradingView Lightweight Charts, Recharts and a hand-drawn canvas for the landing story. Tesseract.js reads the photos. The server is plain Node.js with SQLite, through libSQL.
 
 ```text
 server/         accounts, sessions and saved loans
+api/            the same server, for Vercel
 src/landing/    the scrolling story
 src/borrower/   the customer's pages
 src/office/     the bank and government pages

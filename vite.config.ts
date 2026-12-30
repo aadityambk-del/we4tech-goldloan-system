@@ -6,7 +6,7 @@ import { createApp } from './server/app.mjs';
 
 /** Runs the account server inside the same address as the website, for `npm run dev` and `npm run preview`. */
 function api(): Plugin {
-  const mount = (m: Connect.Server) => { const app = createApp(process.env.TARAJU_DATA ?? fileURLToPath(new URL('.data', import.meta.url))); m.use('/api', app.handle); };
+  const mount = (m: Connect.Server) => { const app = createApp({ dir: process.env.TARAJU_DATA ?? fileURLToPath(new URL('.data', import.meta.url)) }); app.begin(); m.use('/api', app.handle); };
   return { name: 'taraju-api', configureServer: s => mount(s.middlewares), configurePreviewServer: s => mount(s.middlewares) };
 }
 export default defineConfig({

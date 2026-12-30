@@ -37,6 +37,7 @@ const redo = () => { state = waiting.reduce<State>((s, f) => ({ ...s, ...once(f(
 async function call(method: string, path: string, body?: unknown): Promise<Answer> {
   try {
     const r = await fetch('/api' + path, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(15_000) });
+    if (r.status === 413) return { error: 'big' };
     if (!/json/.test(r.headers.get('content-type') ?? '')) return { error: 'offline' };
     return await r.json();
   } catch { return { error: 'offline' }; }
@@ -100,7 +101,9 @@ export function carryOver() {
 /** Finds out who is signed in, then keeps in step with their other devices and with their bank. */
 export function startSession() {
   const look = async () => { if (sending || waiting.length) return; const before = rev, a = await call('GET', '/me'); if (sending || waiting.length || before !== rev) return; if (a.error) { if (!session.ready) set({ ready: true }); } else take(a); };
-  void look(); setInterval(() => { if (!document.hidden && session.user) void look(); }, 4000);
+  void look(); let used = Date.now(), looked = 0; for (const e of ['pointerdown', 'keydown', 'scroll']) addEventListener(e, () => { used = Date.now(); }, { passive: true });
+  // Every 4 seconds while someone is using the page, every 30 once it is left open.
+  setInterval(() => { const now = Date.now(); if (document.hidden || !session.user || (now - used > 3 * 6e4 && now - looked < 3e4)) return; looked = now; void look(); }, 4000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) void look(); else if (waiting.length) void push(); });
   addEventListener('online', () => { void push(); void look(); });
 }

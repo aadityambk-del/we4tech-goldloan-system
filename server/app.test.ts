@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { createApp } from './app.mjs';
 let dir, app, server, base, n = 0; const code = () => readFileSync(join(dir, 'staff-code.txt'), 'utf8').trim(), num = () => '98' + String(10000000 + n++);
-beforeAll(async () => { dir = mkdtempSync(join(tmpdir(), 'taraju-')); app = createApp(dir); server = createServer((q, s) => app.handle(q, s)); await new Promise(r => server.listen(0, '127.0.0.1', r)); base = 'http://127.0.0.1:' + server.address().port; });
+beforeAll(async () => { dir = mkdtempSync(join(tmpdir(), 'taraju-')); app = createApp({ dir }); await app.begin(); server = createServer((q, s) => app.handle(q, s)); await new Promise(r => server.listen(0, '127.0.0.1', r)); base = 'http://127.0.0.1:' + server.address().port; });
 afterAll(() => { server.close(); app.db.close(); rmSync(dir, { recursive: true }); });
 function person() { let cookie = ''; const call = async (m, path, body, extra = {}) => { const r = await fetch(base + path, { method: m, headers: { 'content-type': 'application/json', cookie, ...extra }, body: body && JSON.stringify(body) }); const c = r.headers.get('set-cookie'); if (c) cookie = c.split(';')[0]; return { status: r.status, set: c, ...(await r.json()) }; }; return { call, get cookie() { return cookie; } }; }
 const join_ = async (x = {}) => { const p = person(), phone = num(); const r = await p.call('POST', '/signup', { phone, pin: '482913', name: 'Asha', lang: 'mr', ...x }); return { ...p, phone, r }; };

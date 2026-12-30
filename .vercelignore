@@ -1,0 +1,9 @@
+.data
+.env*
+.git
+.claude
+.vercel
+node_modules
+dist
+docs
+*.log
