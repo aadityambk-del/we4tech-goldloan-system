@@ -1,10 +1,10 @@
-// Makes the README pictures from the running site: TARAJU_DATA=<test folder> node tools/readme.mjs http://localhost:5181/ <work folder>
+// Makes the README pictures from the running site: TARAJU_DATA=<test folder> node tools/readme.mjs http://localhost:5181/ <work folder> [scale, story or app for just that one]
 // Needs ffmpeg and Chrome. Like tools/journey.mjs it makes accounts, so never point it at the real data folder.
 import { chromium } from 'playwright-core';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'vite';
-const [BASE, WORK] = process.argv.slice(2), OUT = 'docs'; mkdirSync(OUT, { recursive: true });
+const [BASE, WORK, ONLY] = process.argv.slice(2), OUT = 'docs'; mkdirSync(OUT, { recursive: true });
 if (!process.env.TARAJU_DATA || !WORK) throw new Error('Set TARAJU_DATA and give a work folder.');
 
 // Banner: the landing story, with the site's own numbers.
@@ -12,7 +12,7 @@ const vite = await createServer({ configFile: false, server: { middlewareMode: t
 const { story, LOAN } = await vite.ssrLoadModule('/src/landing/numbers.ts'); await vite.close();
 const L = 640, R = 1130, T = 92, B = 372, lo = 80e3, hi = 118e3, X = i => +(L + (i / (story.n - 1)) * (R - L)).toFixed(1), Y = v => +(B - ((v - lo) / (hi - lo)) * (B - T)).toFixed(1);
 const line = story.cover.map((v, i) => `${i ? 'L' : 'M'}${X(i)} ${Y(v)}`).join(''), due = Y(LOAN.due), area = `${line}L${R} ${due}L${L} ${due}Z`, rs = n => '₹' + Math.round(n).toLocaleString('en-IN');
-const C = { dark: { ground: '#0b0c0e', ink: '#f1f2f4', soft: '#a0a6ae', line: '#24282d', gold: '#e0b04a', on: '#14130f', up: '#2ebd85', down: '#f0616d' }, light: { ground: '#f5f6f7', ink: '#15181c', soft: '#59616b', line: '#d5d9de', gold: '#b9862a', on: '#ffffff', up: '#0a8f5b', down: '#d13b47' } };
+const C = { dark: { ground: '#000000', ink: '#f6f6f6', soft: '#a6a6a6', line: '#262626', gold: '#e3b655', on: '#0b1729', up: '#37c48c', down: '#f0636f', mark: '#ffffff', pen: '#000000' }, light: { ground: '#f2f5f9', ink: '#0f1d33', soft: '#4d5c73', line: '#d3dbe6', gold: '#c08a1e', on: '#0f1d33', up: '#0a7f52', down: '#cb3440', mark: '#0f1d33', pen: '#e3b655' } };
 for (const [mode, c] of Object.entries(C)) writeFileSync(`${OUT}/banner-${mode}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 440" role="img" aria-label="Taraju. Know before your gold is at risk. A ${rs(LOAN.due)} loan against 9 grams of gold: Taraju warns ${story.early} days before the gold stops covering it.">
 <style>
 text { font-family: Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: ${c.ink}; }
@@ -29,7 +29,7 @@ text { font-family: Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, 
 </style>
 <clipPath id="above"><rect x="${L}" y="0" width="${R - L}" height="${due}"/></clipPath><clipPath id="below"><rect x="${L}" y="${due}" width="${R - L}" height="200"/></clipPath>
 <rect width="1280" height="440" rx="14" fill="${c.ground}"/>
-<g transform="translate(56 58) scale(1.35)"><rect width="32" height="32" rx="7" fill="${c.gold}"/><path d="M7 20.5l5.2-6 4.3 3.6L25 9M7 25h18" fill="none" stroke="${c.on}" stroke-width="2.6"/></g>
+<g transform="translate(56 58) scale(1.35)"><rect width="32" height="32" rx="7" fill="${c.mark}"/><path d="M7 20.5l5.2-6 4.3 3.6L25 9M7 25h18" fill="none" stroke="${c.pen}" stroke-width="2.6"/></g>
 <text x="114" y="89" font-size="29" font-weight="600">Taraju</text>
 <g font-size="62" font-weight="650" letter-spacing="-2"><text x="54" y="204">Know before</text><text x="54" y="272">your gold is at risk</text></g>
 <text x="56" y="326" font-size="22" style="fill:${c.soft}">Watches the gold price against your loan</text><text x="56" y="356" font-size="22" style="fill:${c.soft}">and warns you early.</text>
@@ -46,14 +46,25 @@ ${[80, 90, 100, 110].map(k => `<path d="M${L} ${Y(k * 1e3)}H${R}" stroke="${c.li
 
 // Recordings and stills of the site.
 const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=metal'] }), CODE = readFileSync(process.env.TARAJU_DATA + '/staff-code.txt', 'utf8').trim();
-const device = async (w, h, mode = 'dark', scale = 1) => { const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale }); await c.addInitScript(m => { if (sessionStorage.t) return; sessionStorage.t = 1; localStorage['taraju.mode'] = m; localStorage['taraju.lang'] = 'en'; localStorage['taraju.picked'] = '1'; }, mode); return c; };
+const device = async (w, h, mode = 'light', scale = 1) => { const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale }); await c.addInitScript(m => { if (sessionStorage.t) return; sessionStorage.t = 1; localStorage['taraju.look'] = m; localStorage['taraju.lang'] = 'en'; localStorage['taraju.picked'] = '1'; }, mode); return c; };
 const join = async (c, x) => { const r = await c.request.post(BASE + 'api/signup', { data: { name: 'Meera', phone: '7' + String(Math.floor(Math.random() * 1e9)).padStart(9, '0'), pin: String(Math.floor(1e5 + Math.random() * 9e5)), lang: 'en', ...x } }); if (!r.ok()) throw new Error(await r.text()); return r.json(); };
 const gif = (args, filter, out) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...args, '-filter_complex', `${filter},split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle`, '-loop', '0', `${OUT}/${out}`]);
 const dir = n => { const d = `${WORK}/${n}`; mkdirSync(d, { recursive: true }); return d; }, no = i => String(i).padStart(4, '0');
 
+// The scale on the first screen, dragged from today back through the year and home again.
+async function scaleClip() {
+  const d = dir('scale'), c = await device(1280, 800, 'dark'), p = await c.newPage(); await p.goto(BASE); await p.waitForTimeout(5500);
+  const r = await p.locator('.year-plot').boundingBox(), y = r.y + r.height / 2, N = 96, ease = k => (1 - Math.cos(Math.PI * k)) / 2; let i = 0;
+  const shot = () => p.screenshot({ path: `${d}/${no(i++)}.png` }), to = k => p.mouse.move(r.x + r.width * k, y);
+  for (let k = 0; k < 10; k++) await shot();
+  await to(1); await p.mouse.down();
+  for (let k = 1; k <= N; k++) { const q = k / N; await to(q < 0.5 ? 1 - 0.9 * ease(q * 2) : 0.1 + 0.9 * ease(q * 2 - 1)); await p.waitForTimeout(40); await shot(); }
+  await p.mouse.up(); for (let k = 0; k < 14; k++) await shot();
+  gif(['-framerate', '14', '-i', `${d}/%04d.png`], '[0]scale=880:-1:flags=lanczos', 'scale.gif'); await c.close();
+}
 async function storyClip() {
   const d = dir('story'), c = await device(1280, 720), p = await c.newPage(); await p.goto(BASE); await p.waitForTimeout(2000);
-  const H = await p.evaluate(() => { const s = document.querySelector('.story'); return s.offsetHeight - innerHeight; }), N = 150; let i = 0;
+  const H = await p.evaluate(() => { const s = document.querySelector('.story'); return s.offsetTop + s.offsetHeight - innerHeight; }), N = 165; let i = 0;
   const shot = () => p.screenshot({ path: `${d}/${no(i++)}.png` });
   for (let k = 0; k < 10; k++) await shot();
   for (let k = 0; k <= N; k++) { await p.evaluate(y => scrollTo(0, y), (H * 0.97 * k) / N); await p.waitForTimeout(50); await shot(); }
@@ -84,4 +95,4 @@ async function appClips() {
   await r.addStyleTag({ content: '.nav { display: none !important; }' }); const two = await r.locator('.rep-two').first().boundingBox(), top = (await r.locator('.report').boundingBox()).y;
   await r.screenshot({ path: `${OUT}/report.png`, fullPage: true, clip: { x: box.x, y: top, width: box.width, height: two.y + two.height + 28 - top } }); await c.close();
 }
-await Promise.all([storyClip(), appClips()]); await b.close(); console.log('done');
+await Promise.all(Object.entries({ scale: scaleClip, story: storyClip, app: appClips }).filter(([k]) => !ONLY || k === ONLY).map(([, f]) => f())); await b.close(); console.log('done');

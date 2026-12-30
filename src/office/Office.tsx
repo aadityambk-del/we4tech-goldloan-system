@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Shell } from '../Shell';
 import { OfficeNav } from '../SiteNav';
 import { Button } from '@astryxdesign/core/Button';
@@ -6,45 +6,34 @@ import { Card } from '@astryxdesign/core/Card';
 import { Dialog } from '@astryxdesign/core/Dialog';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { HStack, VStack } from '@astryxdesign/core/Layout';
-import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import { Table, type TableColumn } from '@astryxdesign/core/Table';
 import { Heading, Text } from '@astryxdesign/core/Text';
 import { ChartLineDown, Handshake, MapTrifold, Megaphone, PaperPlaneTilt } from '@phosphor-icons/react';
-import { Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { LANG_NAME, rupees, tr, useI18n, type Key, type Lang } from '../lib/i18n';
 import { check, priceUsed, type Check } from '../lib/loan';
 import { uid, update, useSession, useStore, type Complaint, type Notice, type Plan, type SavedLoan } from '../lib/store';
 import { StatusTag } from '../StatusTag';
-import { Money, UseBar } from '../market/Bits';
+import { Money } from '../market/Bits';
+import { Book, type Mark } from '../market/Book';
+import { Cover } from '../market/Cover';
 import { useActive } from '../lib/flow';
-import { calm, useFlip } from '../lib/motion';
+import { useFlip } from '../lib/motion';
 
 type Customer = SavedLoan & { lang: Lang };
 type Row<T> = T & Record<string, unknown>;
 const when = (at: number, lang: Lang) => new Date(at).toLocaleString(lang + '-IN-u-nu-latn', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
-function DropControl({ id, drop, set }: { id: string; drop: number; set: (n: number) => void }) {
+/** The loan book, the price slider under it, and what the chosen fall would mean. */
+function Picture({ title, note, marks, drop, set, id, children }: { title: string; note?: string; marks: Mark[]; drop: number; set: (n: number) => void; id: string; children: ReactNode }) {
   const { t } = useI18n();
-  return <div className="drop"><label htmlFor={id}>{t('oIf', { n: drop })}</label><input id={id} className="range" type="range" min={0} max={30} value={drop} onChange={e => set(+e.target.value)} style={{ '--at': drop / 30 } as object} /></div>;
-}
-function Curve({ share, drop }: { share: (d: number) => number; drop: number }) {
-  const { t } = useI18n();
-  const data = useMemo(() => Array.from({ length: 31 }, (_, d) => ({ d, s: Math.round(share(d) * 1000) / 10 })), [share]);
   return (
-    <Card padding={5}><VStack gap={3}><Heading level={2}>{t('oCurve')}</Heading>
-      <div className="curve" role="img" aria-label={`${t('oIf', { n: drop })}: ${Math.round(share(drop) * 100)}%`}>
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={data} margin={{ top: 12, right: 12, left: -14, bottom: 0 }}>
-            <CartesianGrid vertical={false} stroke="var(--line)" />
-            <XAxis dataKey="d" type="number" domain={[0, 30]} ticks={[0, 10, 20, 30]} tickFormatter={v => v + '%'} stroke="var(--ink-soft)" tickLine={false} axisLine={false} />
-            <YAxis domain={[0, 100]} ticks={[0, 50, 100]} tickFormatter={v => v + '%'} stroke="var(--ink-soft)" tickLine={false} axisLine={false} />
-            <Tooltip formatter={v => [v + '%', t('oShare')]} labelFormatter={v => t('oIf', { n: String(v) })} contentStyle={{ background: 'var(--sheet)', borderColor: 'var(--line)', borderRadius: 8 }} />
-            <Area dataKey="s" type="monotone" stroke="var(--gold)" strokeWidth={2.4} fill="var(--gold)" fillOpacity={0.14} isAnimationActive={!calm()} animationDuration={700} />
-            <ReferenceLine x={drop} stroke="var(--act)" strokeWidth={1.6} strokeDasharray="6 5" />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div></VStack></Card>
+    <section className="panel risk">
+      <div className="risk-head"><div><h1>{title}</h1>{note && <p className="fine">{note}</p>}</div><label htmlFor={id}>{t('oIf', { n: drop })}</label></div>
+      <Book id={id} marks={marks} drop={drop} set={set} height={marks.length < 30 ? 120 : 220} />
+      <p className="book-key">{(['safe', 'careful', 'act'] as const).map(k => <span key={k}><i data-s={k} />{t(k)}</span>)}</p>
+      <dl className="facts">{children}</dl>
+    </section>
   );
 }
 
@@ -53,7 +42,7 @@ function Risk() {
   const [drop, setDrop] = useState(0), [show, setShow] = useState('all'), [warn, setWarn] = useState<Customer[] | null>(null);
   const price = priceUsed(s.price);
   const all = useMemo<Customer[]>(() => s.loans.map(l => ({ ...l, lang: l.lang ?? 'en' })), [s.loans]);
-  const share = useMemo(() => (d: number) => all.filter(c => check(c, price * (1 - d / 100)).status === 'act').length / (all.length || 1), [all, price]);
+  const marks = useMemo(() => all.map(c => ({ id: c.id, cushion: check(c, price).cushion })), [all, price]);
   const rows = all.map(c => ({ ...c, k: check(c, price * (1 - drop / 100)) }) as Row<Customer & { k: Check }>).sort((a, b) => a.k.cushion - b.k.cushion);
   const hit = rows.filter(r => r.k.status === 'act'), told = new Set(s.notices.map(n => n.loanId)), waiting = hit.filter(r => !told.has(r.id));
   /** States only today's figure as fact. A figure from the slider is always sent as an "if". */
@@ -66,7 +55,7 @@ function Risk() {
   const send = () => { if (!warn) return; const add = warn.map<Notice>(c => ({ id: uid(), loanId: c.id, name: c.name, at: Date.now(), lang: c.lang, text: msg(c), seen: false })); update(x => ({ notices: [...x.notices, ...add] })); setWarn(null); };
   const columns: TableColumn<Row<Customer & { k: Check }>>[] = [
     { key: 'name', header: t('oCustomer'), renderCell: r => <VStack gap={0}><span data-flip={r.id} hidden /><Text weight="semibold">{r.name}</Text><Text type="supporting" color="secondary">{LANG_NAME[r.lang]}</Text></VStack> },
-    { key: 'karat', header: t('limitUsed'), renderCell: r => <UseBar small c={r.k} due={r.due} /> },
+    { key: 'karat', header: t('limitUsed'), renderCell: r => <Cover small c={r.k} due={r.due} /> },
     { key: 'due', header: t('oLoan'), align: 'end', renderCell: r => <Text hasTabularNumbers>{rupees(r.due)}</Text> },
     { key: 'status', header: t('oStatus'), renderCell: r => <StatusTag status={r.k.status} /> },
     { key: 'cash', header: t('oNeeds'), align: 'end', renderCell: r => <Text hasTabularNumbers weight={r.k.cash ? 'semibold' : 'normal'}>{r.k.cash ? rupees(r.k.cash) : `${t('oRoom')} ${Math.floor(r.k.cushion * 100)}%`}</Text> },
@@ -77,9 +66,9 @@ function Risk() {
   if (!all.length) return <VStack gap={6}><Heading level={1}>{t('oRisk')}</Heading><Card><EmptyState title={t('oNoLoans', { bank })} description={t('oNoLoansX')} icon={<ChartLineDown size={40} />} /></Card></VStack>;
   return (
     <VStack gap={6}>
-      <div className="o-head"><VStack gap={2}><Heading level={1}>{t('oRiskHead', { n: hit.length, m: rows.length })}</Heading></VStack><DropControl id="drop" drop={drop} set={setDrop} /></div>
-      <dl className="kpis"><div><dt>{t('oCount')}</dt><dd>{rows.length}</dd></div><div data-status="act"><dt>{t('act')}</dt><dd>{hit.length}</dd></div><div data-status="careful"><dt>{t('careful')}</dt><dd>{rows.filter(r => r.k.status === 'careful').length}</dd></div><div><dt>{t('oNeedTotal')}</dt><dd><Money n={need} /></dd></div></dl>
-      <Curve share={share} drop={drop} />
+      <Picture id="drop" title={t('oRiskHead', { n: hit.length, m: rows.length })} marks={marks} drop={drop} set={setDrop}>
+        <div><dt>{t('oCount')}</dt><dd>{rows.length}</dd></div><div data-status="act"><dt>{t('act')}</dt><dd>{hit.length}</dd></div><div data-status="careful"><dt>{t('careful')}</dt><dd>{rows.filter(r => r.k.status === 'careful').length}</dd></div><div><dt>{t('oNeedTotal')}</dt><dd><Money n={need} /></dd></div>
+      </Picture>
       <Card padding={0}>
         <div className="o-bar">
           <div className="o-filter"><SegmentedControl label={t('oStatus')} value={show} onChange={setShow} size="lg">{(['all', 'act', 'careful', 'safe'] as const).map(k => <SegmentedControlItem key={k} value={k} label={t(k === 'all' ? 'oFilterAll' : k)} />)}</SegmentedControl></div>
@@ -127,19 +116,21 @@ function Notices() {
 /** Loans grouped by the district their owners gave. Names never reach this page. */
 function Districts() {
   const { t } = useI18n(), s = useStore(), [drop, setDrop] = useState(0), price = priceUsed(s.price);
-  const past = (l: SavedLoan, d: number) => check(l, price * (1 - d / 100)).status === 'act';
+  const over = (l: SavedLoan) => check(l, price * (1 - drop / 100)).status === 'act';
   const groups = useMemo(() => { const m = new Map<string, { name: string; list: SavedLoan[] }>(); for (const l of s.loans) { const name = l.district!.trim(), k = name.toLowerCase(), g = m.get(k) ?? { name, list: [] }; g.list.push(l); m.set(k, g); } return [...m.values()]; }, [s.loans]);
-  const share = useMemo(() => (d: number) => s.loans.filter(l => past(l, d)).length / (s.loans.length || 1), [s.loans, price]);
-  const rows = groups.map(g => ({ name: g.name, loans: g.list.length, share: g.list.filter(l => past(l, drop)).length / g.list.length })).sort((x, y) => y.share - x.share || y.loans - x.loans), flip = useFlip<HTMLDivElement>(rows.map(r => r.name).join());
+  const cushion = (l: SavedLoan) => ({ id: l.id, cushion: check(l, price).cushion }), marks = useMemo(() => s.loans.map(cushion), [s.loans, price]);
+  const rows = groups.map(g => ({ name: g.name, loans: g.list.length, marks: g.list.map(cushion), share: g.list.filter(over).length / g.list.length })).sort((x, y) => y.share - x.share || y.loans - x.loans), flip = useFlip<HTMLDivElement>(rows.map(r => r.name).join()), past = s.loans.filter(over).length;
   if (!rows.length) return <VStack gap={6}><Heading level={1}>{t('oDistricts')}</Heading><Card><EmptyState title={t('oNoDistricts')} description={t('oNoDistrictsX')} icon={<MapTrifold size={40} />} /></Card></VStack>;
   return (
     <VStack gap={6}>
-      <div className="o-head"><VStack gap={2}><Heading level={1}>{rows[0].share ? t('oGovHead', { name: rows[0].name }) : t('oDistricts')}</Heading><Text type="large" color="secondary">{t('oGovText')}</Text></VStack><DropControl id="drop-all" drop={drop} set={setDrop} /></div>
-      <Curve share={share} drop={drop} />
+      <Picture id="drop-all" title={rows[0].share ? t('oGovHead', { name: rows[0].name }) : t('oDistricts')} note={t('oGovText')} marks={marks} drop={drop} set={setDrop}>
+        <div><dt>{t('oDistricts')}</dt><dd>{rows.length}</dd></div><div><dt>{t('oCount')}</dt><dd>{marks.length}</dd></div><div data-status="act"><dt>{t('act')}</dt><dd>{past}</dd></div><div><dt>{t('oShare')}</dt><dd>{Math.round((past / marks.length) * 100)}%</dd></div>
+      </Picture>
       <Card padding={0}><div className="o-table" ref={flip}><Table data={rows as Row<(typeof rows)[number]>[]} idKey="name" columns={[
         { key: 'name', header: t('oDistrict'), renderCell: d => <Text weight="semibold"><span data-flip={d.name}>{d.name}</span></Text> },
         { key: 'loans', header: t('oCount'), align: 'end', renderCell: d => <Text hasTabularNumbers>{d.loans.toLocaleString('en-IN')}</Text> },
-        { key: 'share', header: t('oShare'), renderCell: d => <ProgressBar label={d.name} isLabelHidden hasValueLabel value={Math.round(d.share * 100)} variant={d.share > 0.4 ? 'error' : d.share > 0.2 ? 'warning' : 'success'} /> },
+        { key: 'marks', header: t('oRoom'), renderCell: d => <Book small height={52} marks={d.marks} drop={drop} /> },
+        { key: 'share', header: t('oShare'), align: 'end', renderCell: d => <Text hasTabularNumbers weight="semibold">{Math.round(d.share * 100)}%</Text> },
       ]} /></div></Card>
     </VStack>
   );

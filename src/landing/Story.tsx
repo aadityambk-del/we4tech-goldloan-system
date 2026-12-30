@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button } from '@astryxdesign/core/Button';
-import { ListenButton } from '../Chrome';
 import { fmtDate, rupees, useI18n } from '../lib/i18n';
 import { check, type Status } from '../lib/loan';
 import { calm } from '../lib/motion';
@@ -10,18 +8,17 @@ import { PAY, story as S, LOAN } from './numbers';
 const END = S.n - 1, clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const ease = (k: number) => k * k * k * (k * (k * 6 - 15) + 10);
 /** Camera script. at: scroll position. head: last day drawn. x, y: what the camera frames. marks: warning and crossing. save: the loan with the payments. */
-const FULL = { x0: -1.5, x1: END + 3, y0: 72e3, y1: 122e3 }, START = { x0: -1.5, x1: 30, y0: 88e3, y1: 121e3 }, NEAR = { x0: S.cross - 9, x1: S.cross + 8, y0: 84e3, y1: 102e3 }, REST = { x0: S.warn - 10, x1: END + 3, y0: 78e3, y1: 112e3 };
+const START = { x0: -1.5, x1: 30, y0: 88e3, y1: 121e3 }, NEAR = { x0: S.cross - 9, x1: S.cross + 8, y0: 84e3, y1: 102e3 }, REST = { x0: S.warn - 10, x1: END + 3, y0: 78e3, y1: 112e3 };
 const SHOTS = [
-  { at: 0, head: END, ...FULL, marks: 0, save: 0 },
-  { at: 0.09, head: END, ...FULL, marks: 0, save: 0 },
-  { at: 0.19, head: 14, ...START, marks: 0, save: 0 },
-  { at: 0.27, head: 20, ...START, marks: 0, save: 0 },
-  { at: 0.45, head: S.cross - 3, x0: S.cross - 38, x1: S.cross + 4, y0: 84e3, y1: 112e3, marks: 0, save: 0 },
-  { at: 0.55, head: S.cross + 3, ...NEAR, marks: 0, save: 0 },
-  { at: 0.61, head: END, ...NEAR, marks: 0, save: 0 },
-  { at: 0.71, head: END, ...REST, marks: 1, save: 0 },
-  { at: 0.79, head: END, ...REST, marks: 1, save: 0 },
-  { at: 0.9, head: END, ...REST, marks: 1, save: 1 },
+  { at: 0, head: 6, ...START, marks: 0, save: 0 },
+  { at: 0.12, head: 15, ...START, marks: 0, save: 0 },
+  { at: 0.19, head: 20, ...START, marks: 0, save: 0 },
+  { at: 0.38, head: S.cross - 3, x0: S.cross - 38, x1: S.cross + 4, y0: 84e3, y1: 112e3, marks: 0, save: 0 },
+  { at: 0.49, head: S.cross + 3, ...NEAR, marks: 0, save: 0 },
+  { at: 0.56, head: END, ...NEAR, marks: 0, save: 0 },
+  { at: 0.67, head: END, ...REST, marks: 1, save: 0 },
+  { at: 0.76, head: END, ...REST, marks: 1, save: 0 },
+  { at: 0.88, head: END, ...REST, marks: 1, save: 1 },
   { at: 1, head: END, ...REST, marks: 1, save: 1 },
 ];
 type Shot = (typeof SHOTS)[number];
@@ -30,20 +27,19 @@ function shotAt(p: number): Shot {
   return Object.fromEntries(Object.keys(a).map(f => [f, mix(a[f as keyof Shot], b[f as keyof Shot], k)])) as Shot;
 }
 /** When each block of words is on screen: fades in over the first pair, out over the second. */
-const WORDS = [[-2, -1, 0.05, 0.09], [0.1, 0.14, 0.26, 0.29], [0.32, 0.36, 0.44, 0.47], [0.51, 0.55, 0.62, 0.65], [0.68, 0.72, 0.79, 0.82], [0.85, 0.89, 2, 3]];
+const WORDS = [[-2, -1, 0.18, 0.21], [0.25, 0.29, 0.38, 0.41], [0.45, 0.49, 0.57, 0.6], [0.63, 0.68, 0.76, 0.79], [0.83, 0.87, 2, 3]];
 const at = (arr: number[], i: number) => { const a = Math.floor(clamp(i, 0, END)), b = Math.min(END, a + 1); return mix(arr[a], arr[b], clamp(i, 0, END) - a); };
 
 export function Story() {
   const { t, lang, mode } = useI18n(), still = calm();
   const root = useRef<HTMLElement>(null), cv = useRef<HTMLCanvasElement>(null), words = useRef<(HTMLDivElement | null)[]>([]), limitEl = useRef<HTMLSpanElement>(null), loanEl = useRef<HTMLSpanElement>(null);
-  const [status, setStatus] = useState<Status>('act'), introduced = useRef(false);
+  const [status, setStatus] = useState<Status>('act');
 
   useEffect(() => {
-    const el = root.current!, canvas = cv.current!, g = canvas.getContext('2d')!, style = getComputedStyle(document.documentElement), c = (n: string) => style.getPropertyValue('--' + n).trim();
+    const el = root.current!, canvas = cv.current!, g = canvas.getContext('2d')!, style = getComputedStyle(el), c = (n: string) => style.getPropertyValue('--' + n).trim();
     const col = { gold: c('gold'), ink: c('ink'), soft: c('ink-soft'), line: c('line'), up: c('up'), down: c('down'), sheet: c('sheet'), act: c('act'), safe: c('safe'), on: c('on-action') }, font = c('font');
     const months = S.time.flatMap((d, i) => (i && d.slice(0, 7) !== S.time[i - 1].slice(0, 7) ? [{ i, name: new Date(d + 'T00:00:00').toLocaleDateString(lang + '-IN', { month: 'short' }) }] : []));
-    let W = 0, H = 0, wide = true, p = -1, goal = 0, id = 0, seen = true, last = 0, t0 = 0, was: Status | '' = '', pointer: number | null = null;
-    const intro = () => (still || introduced.current ? 1 : t0 ? 1 - (1 - clamp((performance.now() - t0) / 1500)) ** 4 : 0);
+    let W = 0, H = 0, wide = true, p = -1, goal = 0, id = 0, seen = true, last = 0, was: Status | '' = '', pointer: number | null = null;
 
     const tag = (text: string, x: number, y: number, bg: string, fg: string, align: 'left' | 'center' | 'right' = 'left') => {
       g.font = `600 13px ${font}`; const w = g.measureText(text).width + 18, l = clamp(align === 'left' ? x : align === 'right' ? x - w : x - w / 2, wide ? W * 0.44 : 8, W - w - 8);
@@ -51,8 +47,8 @@ export function Story() {
     };
     const draw = () => {
       if (!limitEl.current || !loanEl.current) return;
-      const s = shotAt(p), k = intro(), head = k < 1 ? Math.max(1, s.head * k) : s.head;
-      const L = wide ? W * 0.46 : 12, R = W - (wide ? 112 : 72), T = wide ? 196 : H * 0.5, B = H - (wide ? 64 : 44);
+      const s = shotAt(p), head = s.head;
+      const L = wide ? W * 0.46 : 12, R = W - (wide ? 112 : 72), T = wide ? 170 : H * 0.5, B = H - (wide ? 64 : 66);
       const X = (i: number) => L + ((i - s.x0) / (s.x1 - s.x0)) * (R - L), Y = (v: number) => B - ((v - s.y0) / (s.y1 - s.y0)) * (B - T);
       const loan = (i: number) => mix(LOAN.due, at(S.saved, Math.round(i)), s.save);
       g.clearRect(0, 0, W, H); g.lineJoin = 'round';
@@ -80,7 +76,7 @@ export function Story() {
       // the loan
       g.strokeStyle = col.ink; g.lineWidth = 2; g.beginPath(); for (let q = from; q <= Math.min(END, Math.ceil(s.x1)); q++) { if (q > from) g.lineTo(X(q), Y(loan(q - 1))); g.lineTo(X(q), Y(loan(q))); } g.stroke();
       // what the gold covers; the days still to come stay faint
-      if (k === 1 && head < END) { g.globalAlpha = 0.24; g.strokeStyle = col.gold; g.lineWidth = 2; g.beginPath(); g.moveTo(X(head), Y(at(S.cover, head))); for (let q = Math.floor(head) + 1; q <= Math.min(END, Math.ceil(s.x1)); q++) g.lineTo(X(q), Y(S.cover[q])); g.stroke(); g.globalAlpha = 1; }
+      if (head < END) { g.globalAlpha = 0.24; g.strokeStyle = col.gold; g.lineWidth = 2; g.beginPath(); g.moveTo(X(head), Y(at(S.cover, head))); for (let q = Math.floor(head) + 1; q <= Math.min(END, Math.ceil(s.x1)); q++) g.lineTo(X(q), Y(S.cover[q])); g.stroke(); g.globalAlpha = 1; }
       g.strokeStyle = col.gold; g.lineWidth = wide ? 3 : 2.5; g.beginPath(); for (const q of pts) g.lineTo(X(q), Y(at(S.cover, q))); g.stroke();
       if (s.save > 0) S.pays.forEach((d, n) => { const a = clamp(s.save * 3 - n); if (!a) return; g.globalAlpha = a; g.fillStyle = col.up; g.beginPath(); g.arc(X(d), Y(loan(d)), 6, 0, 7); g.fill(); g.globalAlpha = 1; });
       g.restore();
@@ -111,15 +107,14 @@ export function Story() {
       id = 0; const dt = Math.min(50, now - last || 16); last = now;
       p = Math.abs(goal - p) < 0.0004 ? goal : p + (goal - p) * (1 - Math.exp(-dt / 45)); // eases wheel steps, the same at any frame rate
       draw(); speak();
-      if (intro() >= 1 && t0) introduced.current = true;
-      if (seen && (p !== goal || intro() < 1)) id = requestAnimationFrame(frame); else last = 0;
+      if (seen && p !== goal) id = requestAnimationFrame(frame); else last = 0;
     };
     const wake = () => { if (!id && seen) id = requestAnimationFrame(frame); };
     const scroll = () => { const r = el.getBoundingClientRect(); goal = still ? 1 : clamp(-r.top / (r.height - innerHeight)); if (p < 0) p = goal; wake(); };
     const size = () => { const r = canvas.getBoundingClientRect(), d = Math.min(2, devicePixelRatio); W = r.width; H = r.height; wide = W > 940; canvas.width = W * d; canvas.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); scroll(); if (p >= 0) draw(); };
     const move = (e: PointerEvent) => { if (e.pointerType !== 'mouse') return; const x = e.clientX - canvas.getBoundingClientRect().left; pointer = x > W * (wide ? 0.46 : 0) && x < W - 112 ? x : null; wake(); }, leave = () => { pointer = null; wake(); };
     const ro = new ResizeObserver(size), io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); });
-    t0 = performance.now(); size(); ro.observe(canvas); io.observe(el); addEventListener('scroll', scroll, { passive: true }); el.addEventListener('pointermove', move); el.addEventListener('pointerleave', leave);
+    size(); ro.observe(canvas); io.observe(el); addEventListener('scroll', scroll, { passive: true }); el.addEventListener('pointermove', move); el.addEventListener('pointerleave', leave);
     document.fonts.ready.then(() => p >= 0 && W && draw());
     return () => { cancelAnimationFrame(id); ro.disconnect(); io.disconnect(); removeEventListener('scroll', scroll); el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave); };
   }, [lang, mode, still, t]);
@@ -127,14 +122,14 @@ export function Story() {
   const block = (n: number) => (e: HTMLDivElement | null) => { words.current[n] = e; };
   const beats = [[t('lBorrow', { amt: rupees(LOAN.due) }), t('lBorrowX')], [t('lFall'), t('lFallX')], [t('lCross', { date: fmtDate(S.time[S.cross], lang) }), t('lCrossX', { amt: rupees(S.ask) })], [t('lWarn', { n: S.early }), t('lWarnX')], [t('lSave'), t('lSaveX', { amt: rupees(PAY) })]];
   return (
-    <section className="story" ref={root} data-still={still}>
+    <section className="story deep" ref={root} data-still={still}>
       <div className="story-stage">
         <canvas ref={cv} className="story-canvas" role="img" aria-label={beats.map(b => b.join(' ')).join(' ')} />
         <dl className="story-hud"><div><dt><i className="key-gold" />{t('loanLimit')}</dt><dd><span ref={limitEl} /></dd></div><div><dt><i />{t('oLoan')}</dt><dd><span ref={loanEl} /></dd></div><div><StatusTag status={status} /></div></dl>
         <div className="wrap story-words">
-          <div ref={block(0)} className="story-hero"><h1>{t('heroTitle')}</h1><p>{t('heroText')}</p><div className="row"><Button size="lg" variant="primary" className="big" label={t('checkLoan')} href="#/app" /><Button size="lg" className="big" label={t('toMarket')} href="#/market" /><ListenButton text={`${t('heroTitle')}. ${t('heroText')}`} /></div><p className="fine">{t('lStorySample')}</p></div>
-          {beats.map(([h, x], n) => <div key={n} ref={block(n + 1)}><h2>{h}</h2><p>{x}</p></div>)}
+          {beats.map(([h, x], n) => <div key={n} ref={block(n)}><h2>{h}</h2><p>{x}</p></div>)}
         </div>
+        <p className="story-note">{t('lStorySample')}</p>
       </div>
     </section>
   );

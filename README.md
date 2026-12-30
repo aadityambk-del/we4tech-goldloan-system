@@ -9,11 +9,19 @@ Families pledge gold for a loan. If the gold price falls far enough, the bank ca
 
 **Live site: [taraju-five.vercel.app](https://taraju-five.vercel.app)**. The landing page and live gold prices work there. Sign-in and accounts are not connected online yet, so [run it on your computer](#run-it) to try those.
 
-[Run it](#run-it) | [How the check works](#how-the-check-works) | [Bank and government side](#bank-and-government-side) | [Privacy](#accounts-and-privacy) | [Limits](#what-it-does-not-do)
+[See it](#a-scale-you-can-drag) | [Run it](#run-it) | [How the check works](#how-the-check-works) | [Bank and government side](#bank-and-government-side) | [Privacy](#accounts-and-privacy) | [Limits](#what-it-does-not-do)
+
+## A scale you can drag
+
+The first screen is a weighing scale. One side is the loan your gold can cover, the other is the loan itself. The heavier side sinks and its figures get bolder, so the answer is clear before anyone reads a word. Drag through the past year of real gold prices to see it tip, or type in your own gold and loan.
+
+<img src="docs/scale.gif" width="100%" alt="Recording of the first screen in dark mode. A pointer drags back through a year of gold prices, and a beam tips between what the gold can cover and an ₹84,500 loan.">
+
+The same scale is on the **My gold** page, where a slider shows what happens if gold falls.
 
 ## The problem in one scroll
 
-The landing page is a single chart that moves as you scroll: someone borrows, gold falls, the gold stops covering the loan, and an early warning changes the ending. The loan is an example. The gold prices are real, from August to December 2026.
+Below the scale, a chart moves as you scroll: someone borrows, gold falls, the gold stops covering the loan, and an early warning changes the ending. The loan is an example. The gold prices are real, from August to December 2026.
 
 <img src="docs/story.gif" width="100%" alt="Recording of the landing page. As the page scrolls, the gold line falls towards the loan line, crosses it, and then three payments keep the loan within the limit.">
 
@@ -47,6 +55,8 @@ An officer sees which shared loans are past the limit, tests what a price fall w
 
 - **Banks** see only the loans customers choose to share with them. They send warnings and agree to payment plans.
 - **Government staff** see complaints people send, and loan totals by district without names.
+
+In the officer's view, every loan is one dot. Moving the price slider shows which dots cross the limit. The page also explains what each side gets, and lists what is still needed before real use.
 
 The people and banks in these pictures are test accounts.
 
@@ -110,18 +120,27 @@ Open <http://localhost:5180>.
 
 ## Built with
 
-React, TypeScript and Vite, with the [Astryx](https://www.npmjs.com/package/@astryxdesign/core) components. Charts use TradingView Lightweight Charts, Recharts and a hand-drawn canvas for the landing story. Tesseract.js reads the photos. The server is plain Node.js with SQLite, through libSQL.
+React, TypeScript and Vite, with the [Astryx](https://www.npmjs.com/package/@astryxdesign/core) components. Charts use TradingView Lightweight Charts, Recharts and a hand-drawn canvas for the landing story. The scale is plain HTML and CSS moved by a small spring. Tesseract.js reads the photos. The server is plain Node.js with SQLite, through libSQL.
 
 ```text
 server/         accounts, sessions and saved loans
 api/            the same server, for Vercel
-src/landing/    the scrolling story
+src/landing/    the first screen and the scrolling story
+src/market/     the scale, the year of prices and the charts
 src/borrower/   the customer's pages
 src/office/     the bank and government pages
 src/report/     the bank report
 src/lib/        loan maths, prices, languages, slip reading
 tools/          browser tests, price refresh, README pictures
 ```
+
+## Design
+
+- **Colour has a job.** Gold is mainly for the metal. Green, amber and red show how safe a loan is.
+- **Light and dark.** Light mode is white and navy. Dark mode is true black.
+- **Type.** [Archivo](https://fonts.google.com/specimen/Archivo) for English and figures, Noto Sans for Hindi, Marathi and Gujarati.
+- **Motion.** It follows real prices or your own hand, and switches off for people who ask their device for less movement.
+- **Photograph.** The goldsmith on the landing page is a public domain picture from Wikimedia Commons, credited in the site footer.
 
 ## What it does not do
 

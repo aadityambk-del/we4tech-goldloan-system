@@ -9,7 +9,9 @@ import { check, goldValue, priceUsed } from '../lib/loan';
 import { goLive, useMarket } from '../lib/prices';
 import { calm } from '../lib/motion';
 import { update, useLoan, useStore } from '../lib/store';
-import { Money, UseBar } from '../market/Bits';
+import { Money } from '../market/Bits';
+import { Beam } from '../market/Beam';
+import { Cover } from '../market/Cover';
 import { MarketChart } from '../market/MarketChart';
 import { PriceNote } from '../market/Source';
 import { StatusTag } from '../StatusTag';
@@ -30,16 +32,10 @@ export function Gold() {
       {notice && <section className="bank-msg" role="alert"><Bank size={28} weight="fill" aria-hidden="true" /><div><h2>{t('fromBank')}</h2><p>{notice.text}</p></div><div className="row"><ListenButton text={notice.text} /><Button className="big" size="lg" variant="primary" label={t('seen')} onClick={() => update(x => ({ notices: x.notices.map(n => (n.id === notice.id ? { ...n, seen: true } : n)) }))} /></div></section>}
 
       <section className="state" ref={top} data-status={c.status}>
-        <div aria-live={day === null ? 'polite' : 'off'}><StatusTag status={c.status} big /><h1>{headline}</h1><p>{warn}</p></div>
-        <div className="row"><Button className="big" size="lg" variant="primary" label={t('repMake')} icon={<FileText size={20} weight="fill" />} href="#/app/report" /><ListenButton text={`${t(c.status)}. ${headline} ${warn}`} /></div>
+        <div className="state-top"><div aria-live={day === null ? 'polite' : 'off'}><StatusTag status={c.status} big /><h1>{headline}</h1><p>{warn}</p></div>
+          <div className="row"><Button className="big" size="lg" variant="primary" label={t('repMake')} icon={<FileText size={20} weight="fill" />} href="#/app/report" /><ListenButton text={`${t(c.status)}. ${headline} ${warn}`} /></div></div>
+        <Beam small c={c} due={loan.due}><p>{t(c.cash ? 'bankMayAsk' : 'oRoom')}<strong>{rupees(c.cash || c.allowed - loan.due)}</strong></p></Beam>
       </section>
-
-      <dl className="kpis">
-        <div><dt>{t('goldValue')}</dt><dd><Money n={c.value} /></dd></div>
-        <div><dt>{t('loanLimit')}</dt><dd><Money n={c.allowed} /></dd></div>
-        <div><dt>{t('loanSide')}</dt><dd>{rupees(loan.due)}</dd></div>
-        <div data-status={c.status}><dt>{t(c.cash ? 'bankMayAsk' : 'oRoom')}</dt><dd><Money n={c.cash || c.allowed - loan.due} /></dd></div>
-      </dl>
 
       <div className="desk desk-fill">
         <section className="panel"><MarketChart days={m.days} now={m.now} warnAt={c.warnAt} test={drop ? price : undefined} height={330} onDay={p => { setDrop(0); setDay(p); }} /></section>
@@ -47,7 +43,6 @@ export function Gold() {
           <h2>{t('whatIf')}</h2>
           <div className="slide"><div><label htmlFor="fall">{drop ? t('falls', { n: drop }) : t('todayPrice')}</label><strong>{rupees(price)}</strong></div>
             <input id="fall" className="range" type="range" min={0} max={35} value={drop} onChange={e => setDrop(+e.target.value)} aria-valuetext={t('falls', { n: drop })} style={{ '--at': drop / 35 } as object} /></div>
-          <UseBar c={c} due={loan.due} />
           <div className="acts">
             <h2>{t('whatDo')}</h2>
             <a href="#/app/pay"><HandCoins size={20} aria-hidden="true" /><span>{t('payPart')}<b>{c.cash ? rupees(c.cash) : t('nothingNow')}</b></span><CaretRight aria-hidden="true" /></a>
@@ -63,7 +58,7 @@ export function Gold() {
         <section className="panel flush"><div className="head"><h2>{t('groupTitle')}</h2><Button className="big" size="lg" label={t('addPerson')} icon={<Plus size={18} weight="bold" />} href="#/app/add" /></div>
           <div className="scroll"><table className="tbl"><thead><tr><th>{t('oCustomer')}</th><th className="n">{t('oLoan')}</th><th>{t('oStatus')}</th><th /></tr></thead>
             <tbody>{s.loans.map(l => { const k = check(l, today); return (
-              <tr key={l.id} aria-selected={l.id === loan.id}><td><button className="pick-row" aria-pressed={l.id === loan.id} onClick={() => { update(() => ({ active: l.id })); setDrop(0); top.current?.scrollIntoView({ behavior: calm() ? 'instant' : 'smooth' }); }}>{l.name}</button><UseBar small c={k} due={l.due} /></td><td className="n">{rupees(l.due)}</td><td><StatusTag status={k.status} /></td>
+              <tr key={l.id} aria-selected={l.id === loan.id}><td><button className="pick-row" aria-pressed={l.id === loan.id} onClick={() => { update(() => ({ active: l.id })); setDrop(0); top.current?.scrollIntoView({ behavior: calm() ? 'instant' : 'smooth' }); }}>{l.name}</button><Cover small c={k} due={l.due} /></td><td className="n">{rupees(l.due)}</td><td><StatusTag status={k.status} /></td>
                 <td className="n"><Button size="lg" variant="ghost" isIconOnly label={`${t('remove')} ${l.name}`} icon={<Trash size={20} />} onClick={() => { if (confirm(`${t('remove')} ${l.name}?`)) update(x => { const loans = x.loans.filter(y => y.id !== l.id), keep = (r: { loanId: string }) => r.loanId !== l.id; return { loans, active: x.active === l.id ? loans[0]?.id ?? '' : x.active, payments: x.payments.filter(keep), items: x.items.filter(keep) }; }); }} /></td></tr>); })}</tbody></table></div>
           <p className="fine">{t('groupText')}</p>
         </section>

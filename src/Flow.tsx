@@ -2,20 +2,21 @@ import { lazy, Suspense, useRef } from 'react';
 import { Button } from '@astryxdesign/core/Button';
 import { useFlow } from './lib/flow';
 import { useI18n, type Key } from './lib/i18n';
+import { Deep } from './Deep';
 import { Landing } from './landing/Landing';
 import { SiteFoot, SiteNav } from './SiteNav';
 
 const Home = lazy(() => import('./home/Home').then(m => ({ default: m.Home })));
 const Borrower = lazy(() => import('./borrower/Borrower'));
 
-/** A quiet screen before the borrower's own part of the site, tied to the scroll. */
+/** Opens the borrower's own part of the site. */
 function Chapter({ title, text }: { title: Key; text: Key }) {
   const { t } = useI18n();
-  return <div className="chapter wrap"><h2>{t(title)}</h2><p>{t(text)}</p></div>;
+  return <div className="chapter"><div className="wrap"><h2>{t(title)}</h2><p>{t(text)}</p></div></div>;
 }
 function End() {
   const { t } = useI18n();
-  return <section className="last"><div className="wrap"><h2>{t('lEnd')}</h2><div className="row"><Button size="lg" variant="primary" className="big" label={t('checkLoan')} href="#/app" /><Button size="lg" className="big" label={t('toMarket')} href="#/market" /></div></div></section>;
+  return <Deep className="last"><section className="wrap"><h2>{t('lEnd')}</h2><div className="row"><Button size="lg" variant="primary" className="big" label={t('checkLoan')} href="#/app" /><Button size="lg" className="big" label={t('toMarket')} href="#/market" /></div></section></Deep>;
 }
 /** The borrower's site as one page. Scrolling moves through the tabs; the tabs are shortcuts into it. */
 export function Flow() {

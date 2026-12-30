@@ -1,18 +1,18 @@
 import { defineTheme } from '@astryxdesign/core/theme';
 import { neutralTheme } from '@astryxdesign/theme-neutral';
 
-const family = 'Inter Variable';
+const family = 'Archivo Variable';
 const fallbacks = "'Noto Sans Devanagari Variable', 'Noto Sans Gujarati Variable', system-ui, sans-serif";
 /** Astryx draws from the same tokens as the rest of the site (src/styles.css). */
 export const tarajuTheme = defineTheme({
   name: 'taraju',
   extends: neutralTheme,
-  typography: { scale: { base: 15, ratio: 1.2 }, body: { family, fallbacks }, heading: { family, fallbacks } },
+  typography: { scale: { base: 16, ratio: 1.2 }, body: { family, fallbacks }, heading: { family, fallbacks } },
   radius: { base: 4, multiplier: 1 },
   tokens: {
     '--size-element-lg': '46px',
-    '--color-accent': 'var(--action)', '--color-on-accent': 'var(--on-action)', '--color-accent-muted': 'var(--gold-wash)',
-    '--color-text-accent': 'var(--gold-ink)', '--color-icon-accent': 'var(--gold-ink)',
+    '--color-accent': 'var(--action)', '--color-on-accent': 'var(--on-action)', '--color-accent-muted': 'var(--accent-wash)',
+    '--color-text-accent': 'var(--accent-ink)', '--color-icon-accent': 'var(--accent-ink)',
     '--color-background-body': 'var(--ground)', '--color-background-surface': 'var(--sheet)', '--color-background-card': 'var(--sheet)',
     '--color-background-popover': 'var(--sheet)', '--color-background-muted': 'var(--field)',
     '--color-text-primary': 'var(--ink)', '--color-text-secondary': 'var(--ink-soft)',

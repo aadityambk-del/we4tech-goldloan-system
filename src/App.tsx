@@ -6,7 +6,7 @@ import { transition } from './lib/motion';
 import { setActive, tabOf, viewOf } from './lib/flow';
 import { hush } from './lib/voice';
 import { Flow } from './Flow';
-import { OfficeNav, SiteNav } from './SiteNav';
+import { SiteNav } from './SiteNav';
 import { Gate } from './account/Account';
 import { SignIn } from './account/SignIn';
 import { useLoan, useSession } from './lib/store';
@@ -15,7 +15,7 @@ const Wizard = lazy(() => import('./borrower/Wizard').then(m => ({ default: m.Wi
 const Report = lazy(() => import('./report/Report'));
 const PickLanguage = lazy(() => import('./borrower/PickLanguage'));
 
-const office = () => import('./office/Office'), Office = lazy(office);
+const office = () => import('./office/Office'), Office = lazy(office), Front = lazy(() => import('./office/Front'));
 
 /** The borrower's site is one long page. Adding a loan, the report, and the bank and government portal, are screens of their own. */
 function Views() {
@@ -32,7 +32,7 @@ function Views() {
   const page = () => {
     if (view === 'flow') return <Flow />;
     if (!ready || (view === 'sign' && user)) return <div className="loading" />;
-    if (view === 'office') return user && user.role !== 'user' ? <Office /> : <div className="flow"><OfficeNav />{user ? <main className="body"><Gate staff /></main> : <SignIn staff />}</div>;
+    if (view === 'office') return user && user.role !== 'user' ? <Office /> : <Front />;
     if (!user) return <div className="flow"><SiteNav /><SignIn start={location.hash === '#/signup' ? 'up' : 'in'} /></div>;
     if (view === 'report' && user.role === 'user' && loan) return <Report />;
     return <div className="flow"><SiteNav /><main className="body">{view === 'add' && user.role === 'user' ? <Wizard onDone={() => { location.hash = '#/app'; }} /> : <Gate />}</main></div>;

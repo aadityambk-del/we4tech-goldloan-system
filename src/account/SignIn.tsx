@@ -22,8 +22,8 @@ function Year() {
 }
 
 /** One window for signing in and for making an account. Staff get the same window with their own fields. */
-export function SignIn({ staff, start = 'in' }: { staff?: boolean; start?: 'in' | 'up' }) {
-  const { t, lang, setLang } = useI18n(), m = useMarket();
+export function SignBox({ staff, start = 'in' }: { staff?: boolean; start?: 'in' | 'up' }) {
+  const { t, lang, setLang } = useI18n();
   const [mode, setMode] = useState(start), [f, setF] = useState({ name: '', phone: '', pin: '', district: '', org: '', code: '' }), [role, setRole] = useState<'bank' | 'gov'>('bank');
   const [show, setShow] = useState(false), [busy, setBusy] = useState(false), [err, setErr] = useState('');
   const up = mode === 'up', put = (k: keyof typeof f) => (v: string) => { setErr(''); setF(x => ({ ...x, [k]: v })); };
@@ -42,8 +42,6 @@ export function SignIn({ staff, start = 'in' }: { staff?: boolean; start?: 'in' 
   };
   const swap = (v: 'in' | 'up') => { setErr(''); setMode(v); };
   return (
-    <main className="sign">
-      <Year />
       <div className="sign-box">
         <div className="head"><div><h1>{title}</h1><p>{text}</p></div><ListenButton text={`${title}. ${text}`} /></div>
         <Choice label={title} value={mode} onChange={swap} options={[{ value: 'in', label: t('haveAcc') }, { value: 'up', label: t('newHere') }]} />
@@ -65,7 +63,9 @@ export function SignIn({ staff, start = 'in' }: { staff?: boolean; start?: 'in' 
         </form>
         <a className="sign-other" href={staff ? '#/signin' : '#/office'}>{t(staff ? 'borrower' : 'staffT')}</a>
       </div>
-      <p className="sign-price"><b>{rupees(m.price)}</b> <span>{t('goldPrice')}</span> <SourceTag /></p>
-    </main>
   );
+}
+export function SignIn({ start }: { start?: 'in' | 'up' }) {
+  const { t } = useI18n(), m = useMarket();
+  return <main className="sign"><Year /><SignBox start={start} /><p className="sign-price"><b>{rupees(m.price)}</b> <span>{t('goldPrice')}</span> <SourceTag /></p></main>;
 }

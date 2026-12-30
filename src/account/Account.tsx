@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Button } from '@astryxdesign/core/Button';
 import { Dialog } from '@astryxdesign/core/Dialog';
 import { TextInput } from '@astryxdesign/core/TextInput';
@@ -44,18 +44,19 @@ export function SaveNote() {
   return unsaved || refused ? <p className="save-note" role="status">{t(refused ? 'refused' : 'unsaved')}</p> : null;
 }
 /** Shown where a page needs an account, a loan, or the other kind of account. */
-export function Gate({ title, text, staff }: { title?: Key; text?: Key; staff?: boolean }) {
+export function Gate({ title, text, staff, children }: { title?: Key; text?: Key; staff?: boolean; children?: ReactNode }) {
   const { t } = useI18n(), { ready, user } = useSession(), { state, out } = useSignOut();
   if (!ready) return <section className="panel gate" aria-busy="true" />;
   const wrong = !!user && (staff || user.role !== 'user'), h = t(wrong ? 'account' : title ?? (user ? 'firstT' : 'gateT')), p = t(wrong ? (staff ? 'staffOnly' : 'userOnly') : user ? 'firstX' : text ?? 'gateX');
   return (
-    <section className="panel gate">
+    <section className="panel gate"><div className="gate-words">
       <div className="head"><div><h1>{h}</h1><p>{p}</p></div><ListenButton text={`${h}. ${p}`} /></div>
       <div className="row">
         {wrong ? <><Button className="big" size="lg" variant="primary" label={t('signOut')} icon={<SignOut size={20} weight="bold" />} isLoading={state === 'busy'} onClick={out} /><Button className="big" size="lg" label={t(staff ? 'navGold' : 'office')} href={staff ? '#/app' : '#/office'} /></>
           : user ? <Button className="big" size="lg" variant="primary" label={t('addPerson')} icon={<Plus size={20} weight="bold" />} href="#/app/add" />
           : <><Button className="big" size="lg" variant="primary" label={t('signUp')} icon={<UserPlus size={20} weight="fill" />} href="#/signup" /><Button className="big" size="lg" label={t('signIn')} icon={<In size={20} weight="bold" />} href="#/signin" /></>}
-      </div>
+      </div></div>
+      {!wrong && children}
     </section>
   );
 }

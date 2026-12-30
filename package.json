@@ -16,9 +16,9 @@
   "dependencies": {
     "@astryxdesign/core": "^0.7.36",
     "@astryxdesign/theme-neutral": "^0.7.36",
-    "@fontsource-variable/inter": "^6.0.1",
-    "@fontsource-variable/noto-sans-devanagari": "^6.0.0",
-    "@fontsource-variable/noto-sans-gujarati": "^6.0.0",
+    "@fontsource-variable/archivo": "^6.0.2",
+    "@fontsource-variable/noto-sans-devanagari": "^6.0.1",
+    "@fontsource-variable/noto-sans-gujarati": "^6.0.1",
     "@libsql/client": "^0.18.0",
     "@phosphor-icons/react": "^2.1.10",
     "@stylexjs/stylex": "^0.19.2",

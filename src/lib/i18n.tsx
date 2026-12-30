@@ -31,9 +31,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     return saved && LANGS.includes(saved) ? saved : LANGS.includes(nav) ? nav : 'en';
   });
   const [mode, setMode] = useState<Mode>(() =>
-    (localStorage.getItem('taraju.mode') as Mode | null) ?? 'dark');
+    (localStorage.getItem('taraju.look') as Mode | null) ?? 'light');
   useEffect(() => { localStorage.setItem('taraju.lang', lang); document.documentElement.lang = lang; }, [lang]);
-  useEffect(() => { localStorage.setItem('taraju.mode', mode); document.documentElement.dataset.mode = mode; }, [mode]);
+  useEffect(() => { localStorage.setItem('taraju.look', mode); document.documentElement.dataset.mode = mode; }, [mode]);
   const value = useMemo<Ctx>(() => ({ lang, setLang, mode, setMode, t: (k, v) => tr(lang, k, v) }), [lang, mode]);
   return <C.Provider value={value}>{children}</C.Provider>;
 }

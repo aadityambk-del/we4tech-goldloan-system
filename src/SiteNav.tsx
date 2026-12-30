@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { LangPicker, Logo, ModeButton } from './Chrome';
+import { Deep } from './Deep';
 import { AccountButton, SaveNote } from './account/Account';
 import { onProgress, useActive } from './lib/flow';
 import { useI18n, type Key } from './lib/i18n';
@@ -30,5 +31,12 @@ export function OfficeNav() {
 }
 export function SiteFoot({ charts }: { charts?: boolean }) {
   const { t } = useI18n();
-  return <footer className="foot"><div className="wrap"><Logo /><p>{t('disclaimer')}</p>{charts && <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">TradingView Lightweight Charts™</a>}</div></footer>;
+  return (
+    <Deep className="foot"><footer className="wrap">
+      <div><Logo /><p>{t('disclaimer')}</p><p>{t('estimate')}</p></div>
+      <nav aria-label={t('brand')}>{TOP.map(({ label, tabs }) => <a key={label} href={'#/' + tabs[0]}>{t(label)}</a>)}<a href="#/office">{t('office')}</a></nav>
+      <div><h2>{t('ftSrc')}</h2><a href={RBI} target="_blank" rel="noreferrer">{t('ftRules')}</a><a href="https://gold-api.com" target="_blank" rel="noreferrer">gold-api.com</a><a href="https://github.com/fawazahmed0/exchange-api" target="_blank" rel="noreferrer">currency-api</a>
+        {charts && <><a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">TradingView Lightweight Charts™</a><a href="https://commons.wikimedia.org/wiki/File:Traditional_goldsmith_engraving_a_ring,_Goa,_India.jpg" target="_blank" rel="noreferrer">{t('ftPhoto')}</a></>}</div>
+    </footer></Deep>
+  );
 }

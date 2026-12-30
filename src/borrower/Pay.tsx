@@ -57,7 +57,7 @@ export function Pay() {
             <XAxis dataKey="m" type="number" domain={[0, 'dataMax']} allowDecimals={false} stroke="var(--ink-soft)" tickLine={false} axisLine={false} />
             <YAxis width={70} domain={[0, Math.ceil(Math.max(loan.due, now.allowed) / 25000) * 25000]} tickFormatter={rupees} stroke="var(--ink-soft)" tickLine={false} axisLine={false} />
             <Tooltip formatter={v => [rupees(Number(v)), t('loanLeft')]} labelFormatter={m => `${t('months')}: ${m}`} contentStyle={{ background: 'var(--sheet)', borderColor: 'var(--line)', borderRadius: 8 }} />
-            <Area dataKey="due" type="stepAfter" stroke="var(--gold)" strokeWidth={2} fill="var(--gold)" fillOpacity={0.14} isAnimationActive={!calm()} animationDuration={500} />
+            <Area dataKey="due" type="stepAfter" stroke="var(--loan)" strokeWidth={2} fill="var(--loan)" fillOpacity={0.14} isAnimationActive={!calm()} animationDuration={500} />
             <ReferenceLine y={now.allowed} stroke="var(--down)" strokeDasharray="6 5" label={{ value: `${t('loanLimit')} ${rupees(now.allowed)}`, position: 'insideTopRight', dy: -20, fill: 'var(--act)', fontSize: 12 }} />
           </AreaChart></ResponsiveContainer></div>
         </div>

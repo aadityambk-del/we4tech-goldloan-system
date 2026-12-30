@@ -67,7 +67,7 @@ await step('the loan is shared only when its owner picks the bank', async () => 
 });
 await step('a bank letter is read and explained', async () => {
   await p.goto(BASE + '#/app/letter'); await tab('app/letter').locator('input[type=file]').setInputFiles(await paper(p, ['Notice', '', 'The value of your gold has fallen', 'Please pay: Rs 9,500', 'On or before: 15/01/2027']));
-  await p.getByText('The bank asks for ₹9,500 by 15 January 2027').waitFor({ timeout: 60000 }); await shot('m-letter');
+  await tab('app/letter').getByText('The bank asks for ₹9,500 by 15 January 2027').waitFor({ timeout: 60000 }); await shot('m-letter');
 });
 await step('rule check writes a complaint', async () => {
   const g = p.locator('.rules li'); await g.nth(0).getByRole('radio', { name: 'Yes' }).click(); await g.nth(1).getByRole('radio', { name: 'No', exact: true }).click(); await g.nth(2).getByRole('radio', { name: 'No', exact: true }).click(); await g.nth(3).getByRole('radio', { name: 'Has not' }).click();
@@ -77,7 +77,7 @@ await step('plan, payment and pieces are saved, and the bank agrees to the plan'
   await p.goto(BASE + '#/app/pay'); await p.getByRole('button', { name: 'Ask the bank to agree' }).click(); await p.getByText('Your bank can see this plan').waitFor();
   await tab('app/pay').getByLabel('Amount').fill('2500'); await p.getByRole('button', { name: 'Save a payment' }).click(); await tab('app/pay').getByText('₹2,500').waitFor();
   await p.getByLabel('Which piece?').fill('Ring'); await p.getByLabel('Weight now').fill('4.5'); await p.getByRole('button', { name: 'Save this piece' }).click(); await tab('app/pay').getByText('Ring', { exact: true }).waitFor();
-  await p.goto(BASE + '#/app/return'); await p.locator('.weigh-back input').fill('4.2'); await p.getByText('0.3 g less').waitFor();
+  await p.goto(BASE + '#/app/return'); await p.locator('.weigh-back input').fill('4.2'); await tab('app/return').getByText('0.3 g less').waitFor();
   await o.goto(BASE + '#/office/plans'); await o.getByRole('button', { name: 'Agree' }).click({ timeout: 12000 }); await p.goto(BASE + '#/app/pay'); await p.getByText('Your bank agreed to this plan').waitFor({ timeout: 12000 });
 });
 await step('a warning from the bank reaches the borrower, and the bank sees it was read', async () => {

@@ -10,6 +10,7 @@ import { useMarket } from '../lib/prices';
 import { getState, useLoan } from '../lib/store';
 import { RBI } from '../SiteNav';
 import { StatusTag } from '../StatusTag';
+import { Cover } from '../market/Cover';
 import { CoverChart, StressTable } from './Charts';
 import { buildReport } from './data';
 
@@ -54,6 +55,7 @@ export default function Report() {
           <section className="rep-you" data-status={c.status} lang={lang}>
             <div className="rep-you-head"><h2>{t('repYou')}</h2><ListenButton text={`${say} ${t('repSayT')}. ${ask}`} /></div>
             <div className="rep-verdict"><StatusTag status={c.status} big /><p>{say}</p></div>
+            <Cover plain c={c} due={loan.due} />
             <dl><div><dt>{t('loanSide')}</dt><dd>{rupees(loan.due)}</dd></div><div><dt>{t('repCover')}</dt><dd>{rupees(c.allowed)}</dd></div><div><dt>{t(c.cash ? 'bankMayAsk' : 'oRoom')}</dt><dd>{rupees(c.cash || c.allowed - loan.due)}</dd></div></dl>
             <div className="rep-say"><h3>{t('repSayT')}</h3><p>{ask}</p></div>
           </section>
