@@ -85,7 +85,7 @@ export function Story() {
         const a = X(S.warn), b = X(S.cross), top = T + 8, reach = mix(b, a, s.marks); g.globalAlpha = clamp(s.marks * 2);
         g.lineWidth = 1.5; g.setLineDash([5, 5]); g.strokeStyle = col.act; g.globalAlpha *= 1 - s.save * 0.65; g.beginPath(); g.moveTo(b, top); g.lineTo(b, B); g.stroke(); g.setLineDash([]);
         g.globalAlpha = clamp(s.marks * 2) * (1 - s.save); g.strokeStyle = col.soft; g.beginPath(); g.moveTo(b, top + 28); g.lineTo(reach, top + 28); g.stroke();
-        if (s.save < 0.5) tag(t('lCrossMark'), b, top, col.down, col.sheet, 'center');
+        if (s.save < 0.5) tag(t('lCrossMark'), b, top, col.down, col.ink, 'center');
         g.globalAlpha = clamp(s.marks * 3 - 2); g.strokeStyle = col.gold; g.setLineDash([5, 5]); g.beginPath(); g.moveTo(a, top); g.lineTo(a, B); g.stroke(); g.setLineDash([]);
         if (s.save < 1) { g.globalAlpha *= 1 - s.save; tag(t('lDays', { n: Math.round(S.early * s.marks) }), (a + b) / 2, top + 28, col.sheet, col.ink, 'center'); }
         g.globalAlpha = clamp(s.marks * 3 - 2); tag(t('lWarnMark'), a, top, col.gold, col.on, 'center'); g.globalAlpha = 1;

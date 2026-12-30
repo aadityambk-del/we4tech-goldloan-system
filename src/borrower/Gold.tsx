@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Button } from '@astryxdesign/core/Button';
 import { Dialog } from '@astryxdesign/core/Dialog';
 import { TextInput } from '@astryxdesign/core/TextInput';
@@ -6,11 +6,13 @@ import { Bank, CaretRight, Clock, Coins, FileText, HandCoins, PencilSimple, Plus
 import { ListenButton } from '../Chrome';
 import { rupees, useI18n } from '../lib/i18n';
 import { check, goldValue, priceUsed } from '../lib/loan';
-import { goLive, useMarket } from '../lib/prices';
+import { goLive, indiaDay, useMarket } from '../lib/prices';
 import { calm } from '../lib/motion';
 import { update, useLoan, useStore } from '../lib/store';
 import { Money } from '../market/Bits';
 import { Beam } from '../market/Beam';
+import { Days, Rings } from '../market/Cards';
+import { bankYear } from '../market/Year';
 import { Cover } from '../market/Cover';
 import { MarketChart } from '../market/MarketChart';
 import { PriceNote } from '../market/Source';
@@ -22,7 +24,7 @@ export function Gold() {
   const { t } = useI18n(), s = useStore(), loan = useLoan(), top = useRef<HTMLElement>(null);
   const [drop, setDrop] = useState(0), [edit, setEdit] = useState(false), [bad, setBad] = useState(false), [day, setDay] = useState<number | null>(null);
   const today = priceUsed(s.price), price = day ?? today * (1 - drop / 100), c = check(loan, price), now = check(loan, today);
-  const m = useMarket();
+  const m = useMarket(), marks = useMemo(() => bankYear(m.days, today, indiaDay(Date.now())), [m.days, today]), [picked, pick] = useState<number | null>(null), at = Math.min(picked ?? marks.length - 1, marks.length - 1);
   const words = (k: typeof c) => (k.status === 'act' ? t('actSay', { amt: rupees(k.cash) }) : t(k.status === 'safe' ? 'safeSay' : 'carefulSay'));
   const headline = words(c), warn = t('warnAt', { amt: rupees(c.warnAt) });
   const notice = s.notices.filter(n => n.loanId === loan.id && !n.seen).at(-1), items = s.items.filter(i => i.loanId === loan.id);
@@ -52,6 +54,7 @@ export function Gold() {
           <Button size="lg" variant="ghost" label={t('changePrice')} icon={<PencilSimple size={18} />} onClick={() => setEdit(true)} />
         </section>
       </div>
+      <div className="bento-two"><Rings marks={marks} at={at} loan={loan} /><Days marks={marks} at={at} loan={loan} onAt={i => { const last = i >= marks.length - 1; pick(last ? null : i); setDrop(0); setDay(last ? null : marks[i].price); }} /></div>
       <p className="fine"><PriceNote /> {t('estimate')}{loan.business && ' ' + t('workNote')}</p>
 
       <div className="two">

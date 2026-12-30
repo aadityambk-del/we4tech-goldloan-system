@@ -17,7 +17,13 @@ The first screen is a weighing scale. One side is the loan your gold can cover, 
 
 <img src="docs/scale.gif" width="100%" alt="Recording of the first screen in dark mode. A pointer drags back through a year of gold prices, and a beam tips between what the gold can cover and an ₹84,500 loan.">
 
-The same scale is on the **My gold** page, where a slider shows what happens if gold falls.
+Everything on the first screen follows the same day. Drag the copper chart, and the scale tips, the rings turn and the calendar moves with it.
+
+- **The copper chart** shows how far gold has fallen from the year's high.
+- **The rings** show how much of the loan limit is used, how the price compares with the year's high, and how many days the loan was safe.
+- **The calendar** colours each trading day by what that day's price meant for the loan. Press a day to weigh the loan on it.
+
+The scale, rings and calendar are also on the **My gold** page, for your own loan.
 
 ## The problem in one scroll
 
@@ -136,8 +142,8 @@ tools/          browser tests, price refresh, README pictures
 
 ## Design
 
-- **Colour has a job.** Gold is mainly for the metal. Green, amber and red show how safe a loan is.
-- **Light and dark.** Light mode is white and navy. Dark mode is true black.
+- **Colour has a job.** Copper is danger, yellow is gold or a warning, and green is safe or better.
+- **Dark and light.** The site opens in black. One press switches it to light.
 - **Type.** [Archivo](https://fonts.google.com/specimen/Archivo) for English and figures, Noto Sans for Hindi, Marathi and Gujarati.
 - **Motion.** It follows real prices or your own hand, and switches off for people who ask their device for less movement.
 - **Photograph.** The goldsmith on the landing page is a public domain picture from Wikimedia Commons, credited in the site footer.

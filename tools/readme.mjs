@@ -12,7 +12,7 @@ const vite = await createServer({ configFile: false, server: { middlewareMode: t
 const { story, LOAN } = await vite.ssrLoadModule('/src/landing/numbers.ts'); await vite.close();
 const L = 640, R = 1130, T = 92, B = 372, lo = 80e3, hi = 118e3, X = i => +(L + (i / (story.n - 1)) * (R - L)).toFixed(1), Y = v => +(B - ((v - lo) / (hi - lo)) * (B - T)).toFixed(1);
 const line = story.cover.map((v, i) => `${i ? 'L' : 'M'}${X(i)} ${Y(v)}`).join(''), due = Y(LOAN.due), area = `${line}L${R} ${due}L${L} ${due}Z`, rs = n => '₹' + Math.round(n).toLocaleString('en-IN');
-const C = { dark: { ground: '#000000', ink: '#f6f6f6', soft: '#a6a6a6', line: '#262626', gold: '#e3b655', on: '#0b1729', up: '#37c48c', down: '#f0636f', mark: '#ffffff', pen: '#000000' }, light: { ground: '#f2f5f9', ink: '#0f1d33', soft: '#4d5c73', line: '#d3dbe6', gold: '#c08a1e', on: '#0f1d33', up: '#0a7f52', down: '#cb3440', mark: '#0f1d33', pen: '#e3b655' } };
+const C = { dark: { ground: '#000000', ink: '#f6f6f6', soft: '#a6a6a6', line: '#262626', gold: '#ffd028', on: '#140c0a', up: '#53cf88', down: '#b4502f', mark: '#ffffff', pen: '#000000' }, light: { ground: '#f1f1f1', ink: '#171415', soft: '#5e5759', line: '#d8d4d4', gold: '#d79a00', on: '#140c0a', up: '#1b8a55', down: '#b4502f', mark: '#171415', pen: '#ffd028' } };
 for (const [mode, c] of Object.entries(C)) writeFileSync(`${OUT}/banner-${mode}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 440" role="img" aria-label="Taraju. Know before your gold is at risk. A ${rs(LOAN.due)} loan against 9 grams of gold: Taraju warns ${story.early} days before the gold stops covering it.">
 <style>
 text { font-family: Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: ${c.ink}; }
@@ -31,13 +31,13 @@ text { font-family: Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, 
 <rect width="1280" height="440" rx="14" fill="${c.ground}"/>
 <g transform="translate(56 58) scale(1.35)"><rect width="32" height="32" rx="7" fill="${c.mark}"/><path d="M7 20.5l5.2-6 4.3 3.6L25 9M7 25h18" fill="none" stroke="${c.pen}" stroke-width="2.6"/></g>
 <text x="114" y="89" font-size="29" font-weight="600">Taraju</text>
-<g font-size="62" font-weight="650" letter-spacing="-2"><text x="54" y="204">Know before</text><text x="54" y="272">your gold is at risk</text></g>
+<g font-size="62" font-weight="450" letter-spacing="-2"><text x="54" y="204">Know before</text><text x="54" y="272">your gold is at risk</text></g>
 <text x="56" y="326" font-size="22" style="fill:${c.soft}">Watches the gold price against your loan</text><text x="56" y="356" font-size="22" style="fill:${c.soft}">and warns you early.</text>
 ${[80, 90, 100, 110].map(k => `<path d="M${L} ${Y(k * 1e3)}H${R}" stroke="${c.line}"/><text class="soft" x="${R + 14}" y="${Y(k * 1e3) + 6}">${rs(k * 1e3)}</text>`).join('')}
 <g class="fill"><path d="${area}" fill="${c.up}" opacity=".16" clip-path="url(#above)"/><path d="${area}" fill="${c.down}" opacity=".42" clip-path="url(#below)"/></g>
 <path d="M${L} ${due}H${R}" stroke="${c.ink}" stroke-width="2.5"/><text x="${L + 6}" y="${due + 25}" font-size="17">Loan ${rs(LOAN.due)}</text>
 <path class="draw" pathLength="1" d="${line}" fill="none" stroke="${c.gold}" stroke-width="3.5" stroke-linejoin="round"/>
-<g class="cross"><path d="M${X(story.cross)} 66V${B}" stroke="${c.down}" stroke-width="2" stroke-dasharray="6 6"/><rect x="${X(story.cross) - 66}" y="34" width="132" height="32" rx="7" fill="${c.down}"/><text x="${X(story.cross)}" y="56" font-size="17" font-weight="600" text-anchor="middle" style="fill:${mode === 'dark' ? c.on : '#fff'}">Past the limit</text></g>
+<g class="cross"><path d="M${X(story.cross)} 66V${B}" stroke="${c.down}" stroke-width="2" stroke-dasharray="6 6"/><rect x="${X(story.cross) - 66}" y="34" width="132" height="32" rx="7" fill="${c.down}"/><text x="${X(story.cross)}" y="56" font-size="17" font-weight="600" text-anchor="middle" style="fill:#fff">Past the limit</text></g>
 <g class="warn"><path d="M${X(story.warn)} 66V${B}" stroke="${c.gold}" stroke-width="2" stroke-dasharray="6 6"/><rect x="${X(story.warn) - 66}" y="34" width="132" height="32" rx="7" fill="${c.gold}"/><text x="${X(story.warn)}" y="56" font-size="17" font-weight="600" text-anchor="middle" style="fill:${c.on}">Taraju warns</text></g>
 <text class="gap" x="${(X(story.warn) + X(story.cross)) / 2}" y="89" font-size="18" font-weight="600" text-anchor="middle">${story.early} days</text>
 <text class="soft" x="${L}" y="412">An example loan on real gold prices, August to December 2026</text>
@@ -46,7 +46,7 @@ ${[80, 90, 100, 110].map(k => `<path d="M${L} ${Y(k * 1e3)}H${R}" stroke="${c.li
 
 // Recordings and stills of the site.
 const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=metal'] }), CODE = readFileSync(process.env.TARAJU_DATA + '/staff-code.txt', 'utf8').trim();
-const device = async (w, h, mode = 'light', scale = 1) => { const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale }); await c.addInitScript(m => { if (sessionStorage.t) return; sessionStorage.t = 1; localStorage['taraju.look'] = m; localStorage['taraju.lang'] = 'en'; localStorage['taraju.picked'] = '1'; }, mode); return c; };
+const device = async (w, h, mode = 'light', scale = 1) => { const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale }); await c.addInitScript(m => { if (sessionStorage.t) return; sessionStorage.t = 1; localStorage['taraju.tone'] = m; localStorage['taraju.lang'] = 'en'; localStorage['taraju.picked'] = '1'; }, mode); return c; };
 const join = async (c, x) => { const r = await c.request.post(BASE + 'api/signup', { data: { name: 'Meera', phone: '7' + String(Math.floor(Math.random() * 1e9)).padStart(9, '0'), pin: String(Math.floor(1e5 + Math.random() * 9e5)), lang: 'en', ...x } }); if (!r.ok()) throw new Error(await r.text()); return r.json(); };
 const gif = (args, filter, out) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...args, '-filter_complex', `${filter},split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle`, '-loop', '0', `${OUT}/${out}`]);
 const dir = n => { const d = `${WORK}/${n}`; mkdirSync(d, { recursive: true }); return d; }, no = i => String(i).padStart(4, '0');
