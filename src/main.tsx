@@ -1,0 +1,13 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import '@astryxdesign/core/reset.css';
+import '@astryxdesign/core/astryx.css';
+import '@fontsource-variable/inter/index.css';
+import '@fontsource-variable/noto-sans-devanagari/index.css';
+import '@fontsource-variable/noto-sans-gujarati/index.css';
+import './styles.css';
+import { App } from './App';
+import { startPrices } from './lib/prices';
+import { startSession } from './lib/store';
+startSession(); startPrices();
+createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
