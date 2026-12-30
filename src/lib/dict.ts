@@ -389,6 +389,7 @@ const D = {
   oWarned: ['Warned', 'बता दिया', 'कळवले', 'જણાવ્યું'],
   oWarnTitle: ['Warning for {name}', '{name} के लिए चेतावनी', '{name} यांच्यासाठी इशारा', '{name} માટે ચેતવણી'],
   oSend: ['Send in {lang}', '{lang} में भेजें', '{lang} मध्ये पाठवा', '{lang} માં મોકલો'],
+  oWarnIf: ['Dear {name}, you do not need to pay more today. If gold falls {n}%, the bank may ask you for about {amt}. Please visit {bank}. We can agree on small payments.', 'प्रिय {name}, आज आपको और पैसे देने की ज़रूरत नहीं है। अगर सोना {n}% गिरा, तो बैंक आपसे लगभग {amt} माँग सकता है। कृपया {bank} में आएँ। हम छोटे भुगतान तय कर सकते हैं।', 'प्रिय {name}, आज तुम्हाला अधिक पैसे देण्याची गरज नाही. सोने {n}% पडल्यास बँक तुमच्याकडे सुमारे {amt} मागू शकते. कृपया {bank} मध्ये या. आपण लहान हप्ते ठरवू शकतो.', 'પ્રિય {name}, આજે તમારે વધુ પૈસા આપવાની જરૂર નથી. સોનું {n}% ઘટે તો બેંક તમારી પાસે આશરે {amt} માગી શકે. કૃપા કરી {bank} માં આવો. આપણે નાની ચુકવણી નક્કી કરી શકીએ.'],
   oWarnMsg: ['Dear {name}, the gold price is falling. {say} Please visit {bank}. We can agree on small payments.', 'प्रिय {name}, सोने का भाव गिर रहा है। {say} कृपया {bank} में आएँ। हम छोटे भुगतान तय कर सकते हैं।', 'प्रिय {name}, सोन्याचा भाव पडत आहे. {say} कृपया {bank} मध्ये या. आपण लहान हप्ते ठरवू शकतो.', 'પ્રિય {name}, સોનાનો ભાવ ઘટી રહ્યો છે. {say} કૃપા કરી {bank} માં આવો. આપણે નાની ચુકવણી નક્કી કરી શકીએ.'],
   oFilterAll: ['Everyone', 'सभी', 'सर्व', 'બધા'],
   oAccept: ['Agree', 'मानें', 'मान्य करा', 'મંજૂર કરો'],

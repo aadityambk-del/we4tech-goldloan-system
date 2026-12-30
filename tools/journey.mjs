@@ -82,8 +82,14 @@ await step('plan, payment and pieces are saved, and the bank agrees to the plan'
 });
 await step('a warning from the bank reaches the borrower, and the bank sees it was read', async () => {
   await p.goto(BASE + '#/app'); await o.goto(BASE + '#/office'); await o.locator('#drop').fill('20'); await o.waitForTimeout(700); await shot('d-office', o);
-  await o.getByRole('button', { name: 'Warn Meera' }).click(); await o.getByRole('button', { name: /^Send in/ }).click(); await p.getByText('Message from your bank').waitFor({ timeout: 12000 }); await p.getByRole('button', { name: 'I have seen this' }).click();
+  await o.getByRole('button', { name: 'Warn Meera' }).click(); await o.getByRole('button', { name: /^Send in/ }).click(); await p.getByText('Message from your bank').waitFor({ timeout: 12000 });
+  // The slider was at 20%, and the gold is safe today: the amount must arrive as an "if", never as a demand.
+  const said = await p.locator('.bank-msg').innerText(); assert.match(said, /you do not need to pay more today\. If gold falls 20%, the bank may ask you for about ₹7,680/); await p.getByRole('button', { name: 'I have seen this' }).click();
   await o.goto(BASE + '#/office/notices'); await tab('office/notices', o).getByText('Read', { exact: true }).waitFor({ timeout: 12000 });
+});
+await step('a loan past the limit is warned with today\'s amount, wherever the slider is', async () => {
+  await api(p, { loans: (await p.evaluate(async () => (await (await fetch('/api/me')).json()).state.loans)).flatMap(l => [l, { ...l, id: l.id + 'b', name: 'Kavya', due: 90000 }]) }); await o.goto(BASE + '#/office'); await o.getByText('₹90,000').first().waitFor({ timeout: 12000 });
+  await o.locator('#drop').fill('20'); await o.getByRole('button', { name: 'Warn Kavya' }).click(); const text = await o.locator('.preview').innerText(); assert.match(text, /The bank may ask you for about ₹5,850/); assert.doesNotMatch(text, /₹22,680/); await o.getByRole('button', { name: 'Close' }).click();
 });
 await step('the report carries the loan, a number and a time, and saves as one file', async () => {
   await tab('app').getByRole('link', { name: 'Make my bank report' }).click(); const r = p.locator('.report'); await r.waitFor();

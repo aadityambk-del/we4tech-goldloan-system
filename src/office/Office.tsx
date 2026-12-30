@@ -56,8 +56,11 @@ function Risk() {
   const share = useMemo(() => (d: number) => all.filter(c => check(c, price * (1 - d / 100)).status === 'act').length / (all.length || 1), [all, price]);
   const rows = all.map(c => ({ ...c, k: check(c, price * (1 - drop / 100)) }) as Row<Customer & { k: Check }>).sort((a, b) => a.k.cushion - b.k.cushion);
   const hit = rows.filter(r => r.k.status === 'act'), told = new Set(s.notices.map(n => n.loanId)), waiting = hit.filter(r => !told.has(r.id));
+  /** States only today's figure as fact. A figure from the slider is always sent as an "if". */
   const msg = (c: Customer) => {
-    const k = check(c, price * (1 - drop / 100)), say = k.status === 'act' ? tr(c.lang, 'actSay', { amt: rupees(k.cash) }) : tr(c.lang, k.status === 'safe' ? 'safeSay' : 'carefulSay');
+    const now = check(c, price), test = check(c, price * (1 - drop / 100));
+    if (now.status !== 'act' && test.status === 'act') return tr(c.lang, 'oWarnIf', { name: c.name, n: drop, amt: rupees(test.cash), bank });
+    const say = now.status === 'act' ? tr(c.lang, 'actSay', { amt: rupees(now.cash) }) : tr(c.lang, now.status === 'safe' ? 'safeSay' : 'carefulSay');
     return tr(c.lang, 'oWarnMsg', { name: c.name, say, bank });
   };
   const send = () => { if (!warn) return; const add = warn.map<Notice>(c => ({ id: uid(), loanId: c.id, name: c.name, at: Date.now(), lang: c.lang, text: msg(c), seen: false })); update(x => ({ notices: [...x.notices, ...add] })); setWarn(null); };
